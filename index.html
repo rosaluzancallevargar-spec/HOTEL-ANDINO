@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="es">
+ <head>
+  <meta charset="utf-8"/>
+  <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+  <title>
+   Hotel Andino - Sistema de Reservas &amp; Pago Yape
+  </title>
+  <!-- QRCode JS Library -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js">
+  </script>
+  
+  
+   <link rel="stylesheet" href="css/styles.css">
+ </head>
+ <body>
+  <div class="container">
+   <!-- Header -->
+   <header>
+    <div class="logo">
+     Hotel
+     <span>
+      Andino
+     </span>
+    </div>
+    <nav>
+     <a href="#como-funciona">
+      C&oacute;mo funciona
+     </a>
+     <a href="#reservar">
+      Reservar
+     </a>
+     <a href="#checkin">
+      Check-in
+     </a>
+     <a href="#admin-panel">
+      Panel Administrador
+      <span class="badge-count" id="resCountBadge">
+       0
+      </span>
+     </a>
+    </nav>
+   </header>
+   <!-- Hero Section -->
+   <section class="hero">
+    <div>
+     <h1 class="hero-title">
+      Reserva tu estad&iacute;a y entra con un solo c&oacute;digo QR
+     </h1>
+     <p class="hero-desc">
+      Elige tu habitaci&oacute;n, completa tus datos y paga al instante yapeando al n&uacute;mero de celular del hotel. Recibe tu c&oacute;digo de acceso personal al instante.
+     </p>
+     <div class="btn-group">
+      <a class="btn btn-primary" href="#reservar">
+       Reservar ahora
+      </a>
+      <button class="btn btn-yape" onclick="openYapeModal()">
+       Pagar con Yape
+      </button>
+     </div>
+    </div>
+    <!-- Hero Card con la Imagen de Yape -->
+    <div class="hero-card">
+     <div class="yape-number-card" onclick="openYapeModal()" title="Haz clic para ver c&oacute;mo pagar">
+      <div class="yape-logo">
+       Yape
+      </div>
+      <div class="yape-label">
+       Yapea al n&uacute;mero
+      </div>
+      <span class="yape-num yape-num-text">
+      </span>
+      <div class="yape-titular">
+       Hotel Andino
+      </div>
+     </div>
+     <h3>
+      Paga con Yape
+     </h3>
+     <p style="color: var(--text-muted); font-size: 0.9rem;">
+      Check-in y pagos r&aacute;pidos desde tu celular.
+     </p>
+    </div>
+   </section>
+   <!-- Section: How It Works -->
+   <section id="como-funciona">
+    <h2 class="section-title">
+     C&oacute;mo funciona
+    </h2>
+    <div class="steps-grid">
+     <div class="step-card">
+      <div class="step-num">
+       1
+      </div>
+      <h4>
+       Elige
+      </h4>
+      <p>
+       Selecciona fechas, horas y tipo de habitaci&oacute;n.
+      </p>
+     </div>
+     <div class="step-card">
+      <div class="step-num">
+       2
+      </div>
+      <h4>
+       Paga con Yape
+      </h4>
+      <p>
+       Yapea el monto de tu reserva al n&uacute;mero de celular del hotel.
+      </p>
+     </div>
+     <div class="step-card">
+      <div class="step-num">
+       3
+      </div>
+      <h4>
+       Escanea y Entra
+      </h4>
+      <p>
+       Presenta tu QR en recepci&oacute;n y haz tu Check-in en segundos.
+      </p>
+     </div>
+    </div>
+   </section>
+   <!-- Section: Reservation Form -->
+   <section class="reservation-section" id="reservar">
+    <h2 class="section-title">
+     Haz tu reserva
+    </h2>
+    <label style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 12px; display: block; font-weight: 500;">
+     Tipo de habitaci&oacute;n
+    </label>
+    <div class="room-types">
+     <div class="room-card selected" onclick="selectRoom(this, 'Est&aacute;ndar', 180)">
+      <h4>
+       Est&aacute;ndar
+      </h4>
+      <p>
+       1 cama doble &bull; 18 m&sup2;
+      </p>
+      <div class="price">
+       S/ 180 por noche
+      </div>
+     </div>
+     <div class="room-card" onclick="selectRoom(this, 'Superior', 260)">
+      <h4>
+       Superior
+      </h4>
+      <p>
+       Cama king &bull; vista a la ciudad
+      </p>
+      <div class="price">
+       S/ 260 por noche
+      </div>
+     </div>
+     <div class="room-card" onclick="selectRoom(this, 'Suite', 420)">
+      <h4>
+       Suite
+      </h4>
+      <p>
+       Sala + dormitorio &bull; jacuzzi
+      </p>
+      <div class="price">
+       S/ 420 por noche
+      </div>
+     </div>
+    </div>
+    <!-- Booking Form -->
+    <form id="bookingForm" onsubmit="generateReservation(event)">
+     <div class="form-grid">
+      <div class="form-group">
+       <label for="checkinDate">
+        Llegada (Fecha y Hora)
+       </label>
+       <input id="checkinDate" onchange="onCheckinChange()" required="" type="datetime-local"/>
+       <small id="avisoFecha" style="display:none; color: var(--pending-yellow); font-size: 0.8rem;">
+       </small>
+      </div>
+      <div class="form-group">
+       <label for="checkoutDate">
+        Salida (misma hora de llegada)
+       </label>
+       <input id="checkoutDate" onchange="calculateTotal()" required="" type="date"/>
+      </div>
+      <div class="form-group">
+       <label for="quickTimeSelect">
+        Selector r&aacute;pido de hora
+       </label>
+       <select id="quickTimeSelect" onchange="applyQuickTime(this.value)">
+        <option value="">
+         -- Seleccionar horario predefinido --
+        </option>
+        <option value="12:00">
+         Mediod&iacute;a (12:00 PM)
+        </option>
+        <option selected="" value="14:00">
+         Check-in Est&aacute;ndar (02:00 PM)
+        </option>
+        <option value="18:00">
+         Tarde (06:00 PM)
+        </option>
+        <option value="20:00">
+         Noche (08:00 PM)
+        </option>
+       </select>
+      </div>
+      <div class="form-group">
+       <label for="fullName">
+        Nombre completo
+       </label>
+       <input autocapitalize="words" id="fullName" oninput="capitalizarNombre(this)" placeholder="Ej. Mar&iacute;a Quispe" required="" type="text"/>
+      </div>
+      <div class="form-group">
+       <label for="docId">
+        DNI (8 d&iacute;gitos)
+       </label>
+       <input id="docId" inputmode="numeric" maxlength="8" minlength="8" oninput="this.value = this.value.replace(/\D/g, '').slice(0, 8)" pattern="[0-9]{8}" placeholder="Ej. 71234567" required="" title="El DNI debe tener exactamente 8 d&iacute;gitos" type="text"/>
+      </div>
+      <div class="form-group">
+       <label for="emailAddr">
+        Correo electr&oacute;nico
+       </label>
+       <input id="emailAddr" placeholder="correo@ejemplo.com" required="" type="email"/>
+      </div>
+      <div class="form-group">
+       <label for="guestCount">
+        Hu&eacute;spedes por habitaci&oacute;n
+       </label>
+       <select id="guestCount">
+        <option value="1">
+         1 Persona
+        </option>
+        <option selected="" value="2">
+         2 Personas
+        </option>
+        <option value="3">
+         3 Personas
+        </option>
+        <option value="4">
+         4 Personas
+        </option>
+       </select>
+      </div>
+      <div class="form-group">
+       <label for="roomCount">
+        Cantidad de habitaciones (misma reserva y nombre)
+       </label>
+       <select id="roomCount" onchange="calculateTotal()">
+        <option selected="" value="1">
+         1 habitaci&oacute;n
+        </option>
+        <option value="2">
+         2 habitaciones
+        </option>
+        <option value="3">
+         3 habitaciones
+        </option>
+        <option value="4">
+         4 habitaciones
+        </option>
+        <option value="5">
+         5 habitaciones
+        </option>
+       </select>
+      </div>
+     </div>
+     <div class="form-footer">
+      <div>
+       <span id="nightCountLabel" style="color: var(--text-muted); font-size: 0.9rem; display: block;">
+        Selecciona fechas y horas
+       </span>
+       <div class="total-price" id="totalPrice">
+        S/ 0
+       </div>
+      </div>
+      <div style="display: flex; gap: 12px; flex-wrap: wrap;">
+       <button class="btn btn-yape" onclick="openYapeModal()" type="button">
+        Pagar con Yape
+       </button>
+       <button class="btn btn-primary" type="submit">
+        Generar reserva y QR
+       </button>
+      </div>
+     </div>
+    </form>
+   </section>
+   <!-- Section: Reception Check-in Validation -->
+   <section id="checkin" style="margin-top: 60px;">
+    <h2 class="section-title">
+     Check-in en recepci&oacute;n
+    </h2>
+    <div class="checkin-card">
+     <p style="color: var(--text-muted);">
+      Ingresa el c&oacute;digo de la reserva para validar la entrada del hu&eacute;sped en tiempo real.
+     </p>
+     <div class="checkin-form">
+      <input id="codeCheckin" placeholder="HA-XXXXXX" type="text"/>
+      <button class="btn btn-primary" onclick="validateCode()" type="button">
+       Validar reserva
+      </button>
+     </div>
+     <div class="status-msg" id="statusBanner">
+     </div>
+    </div>
+   </section>
+   <!-- Section: Admin Management Panel -->
+   <section id="admin-panel" style="margin-top: 60px;">
+    <div class="section-title">
+     <span>
+      Panel de Reservas Registradas y Check-in
+     </span>
+     <button class="btn btn-outline" onclick="clearAllData()" style="font-size: 0.85rem; padding: 8px 16px;">
+      Limpiar Registros
+     </button>
+    </div>
+    <div class="admin-panel">
+     <table class="admin-table">
+      <thead>
+       <tr>
+        <th>
+         C&oacute;digo
+        </th>
+        <th>
+         Cliente
+        </th>
+        <th>
+         DNI
+        </th>
+        <th>
+         Habitaci&oacute;n
+        </th>
+        <th>
+         Entrada Prevista
+        </th>
+        <th>
+         Salida Prevista
+        </th>
+        <th>
+         Estado Check-in
+        </th>
+        <th>
+         Hora Exacta Check-in
+        </th>
+        <th>
+         Acci&oacute;n
+        </th>
+       </tr>
+      </thead>
+      <tbody id="reservationsTableBody">
+       <!-- Dynamic Rows -->
+      </tbody>
+     </table>
+     <div class="empty-state" id="emptyState" style="display: none;">
+      No hay reservas registradas todav&iacute;a. Realiza una reserva arriba.
+     </div>
+    </div>
+   </section>
+  </div>
+  <!-- Modal de Pago por Yape -->
+  <div class="modal" id="yapeModal">
+   <div class="modal-content">
+    <h3 style="font-family: Georgia, serif; font-size: 1.6rem; color: #a855f7;">
+     Pago con Yape
+    </h3>
+    <p style="color: var(--text-muted); font-size: 0.9rem; margin-top: 6px;">
+     Abre tu app Yape, elige "Yapear" y env&iacute;a el monto al siguiente n&uacute;mero:
+    </p>
+    <div style="margin: 15px auto; text-align: center;">
+     <div class="yape-number-card" style="cursor: default;">
+      <div class="yape-logo">
+       Yape
+      </div>
+      <div class="yape-label">
+       N&uacute;mero de celular
+      </div>
+      <span class="yape-num yape-num-text">
+      </span>
+      <div class="yape-titular">
+       Hotel Andino
+      </div>
+     </div>
+     <button class="btn-copiar" id="btnCopiarYape" onclick="copiarNumeroYape()" type="button">
+      Copiar n&uacute;mero
+     </button>
+    </div>
+    <p style="font-size: 1.2rem; font-weight: bold; color: var(--text-main);">
+     Monto a Pagar:
+     <span id="yapeModalPrice" style="color: var(--accent-orange);">
+      S/ 0
+     </span>
+    </p>
+    <button class="btn btn-outline" onclick="closeYapeModal()" style="margin-top: 16px; width: 100%;">
+     Cerrar Ventana
+    </button>
+   </div>
+  </div>
+  <!-- Modal Confirmación de Reserva -->
+  <div class="modal" id="qrModal">
+   <div class="modal-content">
+    <h3 style="font-family: Georgia, serif; font-size: 1.5rem;">
+     &iexcl;Reserva Confirmada!
+    </h3>
+    <p style="color: var(--text-muted); font-size: 0.9rem; margin-top: 6px;">
+     Presenta este c&oacute;digo en recepci&oacute;n:
+    </p>
+    <div id="qrcode">
+    </div>
+    <p>
+     <strong id="resCodeDisplay" style="color: var(--accent-orange); font-size: 1.3rem; letter-spacing: 1px;">
+     </strong>
+    </p>
+    <button class="btn btn-outline" onclick="closeModal()" style="margin-top: 24px; width: 100%;">
+     Cerrar
+    </button>
+   </div>
+  </div>
+  <script src="js/app.js" defer></script>
+ </body>
+</html>
